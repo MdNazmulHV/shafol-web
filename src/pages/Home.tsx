@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
   Award,
+  BadgeCheck,
   BookOpen,
   Briefcase,
   Check,
@@ -19,38 +19,25 @@ import {
   Pause,
   Play,
   Plus,
+  Smartphone,
   User,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
+import CountUp from '@/components/CountUp';
+import SectionHeading from '@/components/SectionHeading';
+import DemoSamples from '@/components/DemoSamples';
+import RealSitesStrip from '@/components/RealSitesStrip';
 import Reveal from '@/components/Reveal';
-import { ELS_URL } from '@/components/ElsShowcase';
-import { DEMOS } from '@/lib/demos';
+import BigCTA from '@/components/BigCTA';
 import { getLenis } from '@/lib/lenis';
 import { waLink } from '@/constants';
 import { useLanguage } from '@/hooks/useLanguage';
 
-/* SHAFOL 2.0 homepage. Light theme only design language: white and soft
-   cool white surfaces, aqua accents, navy type, light borders. Futuristic
-   through typography, grid, asymmetry and interaction, never dark bands.
-   The motto stays prominent in the hero and footer. The পরিচয় line lives
-   in the What We Build intro. Old stats strip, RealSitesStrip,
-   DemoSamples, pricing teaser, BigCTA and positioning intro are replaced
-   by the sections below. */
-
-// Configurable hero video source. Existing compressed files, no stock.
-// The current video is abstract studio motion, not website previews.
-const HERO_VIDEO = {
-  desktop: '/hero-video.mp4',
-  mobile: '/hero-video-mobile.mp4',
-  poster: '/hero-video-poster.jpg',
-};
-
-function demoByName(name: string) {
-  const demo = DEMOS.find((d) => d.name === name);
-  if (!demo) throw new Error(`Missing demo data: ${name}`);
-  return demo;
-}
+/* Restored backup homepage (checkpoint b82caf3) with the kept SHAFOL 2.0
+   sections from the user screenshots inserted after DemoSamples:
+   Interactive Website Explorer, Our Approach, Why Shafol, Pricing
+   Preview, FAQ and Start a Project brief builder. The old pricing
+   teaser was removed because the kept Pricing Preview replaces it.
+   Footer stays the 2.0 footer. */
 
 function Eyebrow({ bn, en, center = false }: { bn: string; en: string; center?: boolean }) {
   const { t } = useLanguage();
@@ -107,538 +94,30 @@ function SectionHead({
   );
 }
 
-function StatusChip({ bn, en, real = false }: { bn: string; en: string; real?: boolean }) {
-  const { t } = useLanguage();
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-        real
-          ? 'bg-aqua-400 text-navy-950'
-          : 'border border-[#E5EFF1] bg-white/95 text-navy-900 dark:border-white/15 dark:bg-navy-900/95 dark:text-white'
-      }`}
-    >
-      {real && <Check size={13} aria-hidden="true" />}
-      {t(bn, en)}
-    </span>
-  );
-}
 
-function BrowserFrame({
-  shot,
-  altBn,
-  altEn,
-  urlLabel,
-  status,
-  aspect = 'aspect-[16/10]',
-  eager = false,
-}: {
-  shot: string;
-  altBn: string;
-  altEn: string;
-  urlLabel: string;
-  status?: ReactNode;
-  aspect?: string;
-  eager?: boolean;
-}) {
-  const { t } = useLanguage();
-  return (
-    <div className="overflow-hidden rounded-2xl border border-[#E5EFF1] bg-white shadow-card dark:border-white/10 dark:bg-navy-900">
-      <div className="flex items-center gap-3 border-b border-[#E5EFF1] bg-[#F4FAFB] px-4 py-2.5 dark:border-white/10 dark:bg-navy-950/60">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-white/25" />
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-white/25" />
-          <span className="h-2.5 w-2.5 rounded-full bg-aqua-400" />
-        </span>
-        <span className="truncate rounded-md bg-white px-3 py-1 text-xs font-medium text-[#697C8A] dark:bg-white/10 dark:text-slate-300">
-          {urlLabel}
-        </span>
-      </div>
-      <div className={`shot-zoom relative overflow-hidden ${aspect}`}>
-        <img
-          src={shot}
-          alt={t(altBn, altEn)}
-          loading={eager ? 'eager' : 'lazy'}
-          className="h-full w-full object-cover object-top"
-        />
-        {status && <span className="absolute left-3 top-3">{status}</span>}
-      </div>
-    </div>
-  );
-}
-
-/* ================= 01 · VIDEO-FIRST HERO ================= */
-
-function HeroVideo() {
-  const { t } = useLanguage();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const userPausedRef = useRef(false);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const [src, setSrc] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const mobile = window.matchMedia('(max-width: 767px)').matches;
-    setSrc(mobile ? HERO_VIDEO.mobile : HERO_VIDEO.desktop);
-    if (reduced) userPausedRef.current = true;
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !src) return;
-    video.muted = true;
-    if (!userPausedRef.current) {
-      video.play().catch(() => setPlaying(false));
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
-            video.pause();
-          } else if (!userPausedRef.current) {
-            video.play().catch(() => undefined);
-          }
-        });
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [src]);
-
-  const togglePlay = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      userPausedRef.current = false;
-      video.play().catch(() => undefined);
-    } else {
-      userPausedRef.current = true;
-      video.pause();
-    }
-  };
-
-  const toggleMute = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = !video.muted;
-    setMuted(video.muted);
-  };
-
-  const controlClass =
-    'flex h-11 w-11 items-center justify-center rounded-full border border-[#E5EFF1] bg-white/95 text-navy-900 shadow-card transition hover:bg-aqua-50 active:scale-95';
-
-  return (
-    <figure className="relative">
-      <span className="absolute -left-2 -top-2 h-8 w-8 border-l-2 border-t-2 border-aqua-400" aria-hidden="true" />
-      <span className="absolute -bottom-2 -right-2 h-8 w-8 border-b-2 border-r-2 border-aqua-400" aria-hidden="true" />
-      <div className="overflow-hidden rounded-[24px] border border-[#E5EFF1] bg-white shadow-lift dark:border-white/10 dark:bg-navy-900">
-        <div className="flex items-center gap-3 border-b border-[#E5EFF1] bg-[#F4FAFB] px-4 py-2.5 dark:border-white/10 dark:bg-navy-950/60">
-          <span className="flex gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-white/25" />
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-white/25" />
-            <span className="h-2.5 w-2.5 rounded-full bg-aqua-400" />
-          </span>
-          <span className="rounded-md bg-white px-3 py-1 text-xs font-medium text-[#697C8A] dark:bg-white/10 dark:text-slate-300">
-            shafol.dpdns.org
-          </span>
-          <span className="ml-auto hidden text-xs font-semibold text-[#697C8A] dark:text-slate-400 sm:block">
-            {t('Shafol স্টুডিও পরিচিতি', 'Shafol studio introduction')}
-          </span>
-        </div>
-        <div className="relative aspect-video bg-[#F4FAFB] dark:bg-navy-950">
-          <video
-            ref={videoRef}
-            src={src}
-            poster={HERO_VIDEO.poster}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            aria-label={t('Shafol স্টুডিও পরিচিতি ভিডিও', 'Shafol studio introduction video')}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute bottom-4 right-4 flex gap-2">
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-pressed={!playing}
-              aria-label={playing ? t('ভিডিও থামান', 'Pause video') : t('ভিডিও চালান', 'Play video')}
-              className={controlClass}
-            >
-              {playing ? <Pause size={19} aria-hidden="true" /> : <Play size={19} aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-pressed={muted}
-              aria-label={muted ? t('শব্দ চালু করুন', 'Unmute video') : t('শব্দ বন্ধ করুন', 'Mute video')}
-              className={controlClass}
-            >
-              {muted ? <VolumeX size={19} aria-hidden="true" /> : <Volume2 size={19} aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-function Hero() {
-  const { t } = useLanguage();
-  return (
-    <section className="hero-grid relative overflow-hidden bg-white pb-16 pt-28 transition-colors dark:bg-navy-950 md:pb-20 md:pt-36">
-      <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <Reveal direction="none">
-              <Eyebrow bn="ওয়েবসাইট ডিজাইন ও ডেভেলপমেন্ট স্টুডিও" en="WEBSITE DESIGN & DEVELOPMENT STUDIO" />
-            </Reveal>
-            <Reveal delay={80}>
-              <h1 className="mt-5 text-[clamp(2.5rem,6vw,4.4rem)] font-extrabold leading-[1.22] text-navy-900 dark:text-white">
-                {t('আপনার কাজের জন্য, আপনার নিজস্ব ওয়েবসাইট।', 'Your Work Deserves a Website.')}
-              </h1>
-              <p className="font-hero mt-4 text-2xl font-extrabold leading-snug text-aqua-600 dark:text-aqua-300 md:text-3xl">
-                {t('তুমি সফল হলে, সফল হবে বাংলাদেশ', 'If you succeed, Bangladesh will succeed')}
-              </p>
-            </Reveal>
-          </div>
-          <Reveal delay={160} className="lg:col-span-4">
-            <p className="text-lg leading-relaxed text-[#697C8A] dark:text-slate-300">
-              {t(
-                'Personal Portfolio থেকে শুরু করে Professional ও Business Website। আপনার প্রয়োজন বুঝে আমরা পরিকল্পনা, ডিজাইন ও ওয়েবসাইট তৈরি করি।',
-                'From personal portfolios to professional and business websites, we design and develop digital experiences around your needs.',
-              )}
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <a
-                href={waLink(
-                  t(
-                    'আসসালামু আলাইকুম, আমি আমার প্রজেক্ট নিয়ে কথা বলতে চাই। আমি একটি ওয়েবসাইট বানাতে চাই।',
-                    'Hello, I would like to talk about my project. I want a website built.',
-                  ),
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-aqua flex items-center justify-center gap-2.5 whitespace-nowrap rounded-2xl px-7 py-4 text-base font-bold"
-              >
-                <MessageCircle size={20} aria-hidden="true" />
-                {t('প্রজেক্ট নিয়ে কথা বলুন', 'Start a Project')}
-              </a>
-              <Link
-                to="/work"
-                className="btn-outline flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-7 py-4 text-base font-bold"
-              >
-                {t('আমাদের কাজ দেখুন', 'Explore Our Work')}
-                <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-        <Reveal delay={200} className="mt-12 md:mt-14">
-          <HeroVideo />
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ================= 02 · WHAT WE BUILD ================= */
-
-const CATEGORIES = [
+const STEPS = [
   {
-    num: '01',
-    bn: 'Personal Portfolio',
-    en: 'Personal Portfolio',
-    descBn: 'নিজের পরিচয়, দক্ষতা, অভিজ্ঞতা, অর্জন ও নির্বাচিত কাজ তুলে ধরুন একটি ব্যক্তিগত ওয়েবসাইটে।',
-    descEn: 'Present your identity, skills, experience, achievements, and selected work through your own website.',
-    audBn: 'শিক্ষার্থী, ডিজাইনার, ডেভেলপার, ফ্রিল্যান্সার ও ক্রিয়েটিভ পেশাজীবী',
-    audEn: 'Students, designers, developers, freelancers, and creative professionals',
-    demo: 'Artboard',
-    statusBn: 'কনসেপ্ট ডেমো',
-    statusEn: 'Concept demo',
-    span: 'lg:col-span-7',
-    aspect: 'aspect-[16/9]',
+    icon: MessageCircle,
+    bn: { title: 'WhatsApp-এ জানান', desc: 'আপনার ব্র্যান্ডের নাম আর কী বিক্রি করেন, শুধু এটুকু মেসেজ করুন। ০১৫২১-৭৪৯৬৮৭ নম্বরে।' },
+    en: { title: 'Tell us on WhatsApp', desc: 'Just message your brand name and what you sell, to 01521-749687.' },
   },
   {
-    num: '02',
-    bn: 'Professional Website',
-    en: 'Professional Website',
-    descBn: 'আপনার পেশাগত পরিচয়, বিশেষজ্ঞতা, অভিজ্ঞতা ও সেবা উপস্থাপনের জন্য একটি নিজস্ব ওয়েবসাইট।',
-    descEn: 'A dedicated online space to present your expertise, professional background, services, and credentials.',
-    audBn: 'ডাক্তার, আইনজীবী, শিক্ষক, কনসালট্যান্ট ও স্বতন্ত্র পেশাজীবী',
-    audEn: 'Doctors, lawyers, educators, consultants, and independent professionals',
-    demo: 'Codebase',
-    statusBn: 'কনসেপ্ট ডেমো',
-    statusEn: 'Concept demo',
-    span: 'lg:col-span-5',
-    aspect: 'aspect-[16/11]',
+    icon: Smartphone,
+    bn: { title: 'কথা বলে ডিজাইন ঠিক করি', desc: 'ব্র্যান্ডের নাম, পণ্য আর পছন্দের রং জানান, আমরা একসাথে ডিজাইন ঠিক করব।' },
+    en: { title: 'We agree the design together', desc: 'Tell us the brand name, products and your favourite colours, and we will settle the design together.' },
   },
   {
-    num: '03',
-    bn: 'Business & Brand Website',
-    en: 'Business & Brand Website',
-    descBn: 'আপনার ব্যবসা, পণ্য, সেবা ও ব্র্যান্ডের পরিচয় তুলে ধরুন একটি সুসংগঠিত ওয়েবসাইটে।',
-    descEn: 'Present your business, products, services, and brand identity through a well-structured website.',
-    audBn: 'উদ্যোক্তা, ব্যবসা, স্টার্টআপ ও ব্র্যান্ড',
-    audEn: 'Entrepreneurs, businesses, startups, and brands',
-    demo: 'Kacchi Adda',
-    statusBn: 'ডেমো ওয়েবসাইট',
-    statusEn: 'Demo website',
-    span: 'lg:col-span-5',
-    aspect: 'aspect-[16/11]',
+    icon: BadgeCheck,
+    bn: { title: 'ওয়েবসাইট বানিয়ে দিই', desc: 'প্যাকেজ বেছে নিলেই কাজ শুরু। দাম আগেই জানিয়ে দেওয়া হবে, পরে কোনো লুকানো খরচ নেই।' },
+    en: { title: 'We build the website', desc: 'Work starts once you pick a package. The price is told upfront, with no hidden cost later.' },
   },
-  {
-    num: '04',
-    bn: 'Organization & Custom Website',
-    en: 'Organization & Custom Website',
-    descBn: 'প্রতিষ্ঠান, সংগঠন, কমিউনিটি ও বিশেষ প্রয়োজনের প্রজেক্টের জন্য ওয়েবসাইট তৈরি করি।',
-    descEn: 'Websites for organizations, communities, institutions, and projects with specific requirements.',
-    audBn: 'ক্লাব, অ্যাসোসিয়েশন, শিক্ষাপ্রতিষ্ঠান, কমিউনিটি ও সংগঠন',
-    audEn: 'Clubs, associations, educational institutions, communities, and organizations',
-    demo: null,
-    statusBn: 'আসল লাইভ প্রজেক্ট',
-    statusEn: 'Actual live project',
-    span: 'lg:col-span-7',
-    aspect: 'aspect-[16/9]',
-  },
-] as const;
-
-function WhatWeBuild() {
-  const { t } = useLanguage();
-  return (
-    <section id="what-we-build" className="border-t border-[#E5EFF1] bg-white py-20 transition-colors dark:border-white/10 dark:bg-navy-950 md:py-24">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <SectionHead
-          eyebrowBn="আমাদের সার্ভিস"
-          eyebrowEn="WHAT WE CREATE"
-          titleBn="প্রয়োজন ভিন্ন, তাই ওয়েবসাইটের ধরনও ভিন্ন।"
-          titleEn="Different Needs. Thoughtfully Designed Websites."
-          subBn="একেকজনের প্রয়োজন, কাজ ও পরিচয় আলাদা। তাই সেই অনুযায়ী ওয়েবসাইটের কাঠামো, ডিজাইন ও ফিচার তৈরি করি।"
-          subEn="Every individual and organization has a different story to present. We create websites that reflect those differences."
-        >
-          <p className="border-l-2 border-aqua-400 pl-4 text-base font-semibold leading-relaxed text-navy-900 dark:text-white">
-            {t(
-              'আপনার পরিচয়, দক্ষতা ও কাজের জন্য একটি নিজস্ব ওয়েবসাইট।',
-              'A website of your own, for your identity, skills and work.',
-            )}
-          </p>
-        </SectionHead>
-
-        <div className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-12">
-          {CATEGORIES.map((c, i) => {
-            const demo = c.demo ? demoByName(c.demo) : null;
-            return (
-              <Reveal key={c.num} delay={(i % 2) * 120} className={c.span}>
-                <Link to="/services" className="group block">
-                  <BrowserFrame
-                    shot={demo ? demo.shot : '/els-homepage.jpg'}
-                    altBn={demo ? demo.shotAltBn : 'ইংলিশ ল্যাঙ্গুয়েজ সোসাইটির আসল লাইভ ওয়েবসাইটের হোমপেজ'}
-                    altEn={demo ? demo.shotAltEn : 'Homepage of the actual live English Language Society website'}
-                    urlLabel={demo ? demo.url.replace('https://', '').replace(/\/$/, '') : 'elsmbstu.qzz.io'}
-                    aspect={c.aspect}
-                    status={<StatusChip bn={c.statusBn} en={c.statusEn} real={!demo} />}
-                  />
-                  <div className="mt-5 flex items-start gap-4">
-                    <span className="font-display text-sm font-bold text-aqua-600 dark:text-aqua-300">{c.num}</span>
-                    <div>
-                      <h3 className="flex items-center gap-2 text-xl font-bold text-navy-900 transition-colors group-hover:text-aqua-600 dark:text-white dark:group-hover:text-aqua-300 md:text-2xl">
-                        {t(c.bn, c.en)}
-                        <ArrowUpRight
-                          size={20}
-                          aria-hidden="true"
-                          className="text-aqua-500 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        />
-                      </h3>
-                      <p className="mt-2 max-w-xl leading-relaxed text-[#697C8A] dark:text-slate-300">{t(c.descBn, c.descEn)}</p>
-                      <p className="mt-2 text-sm font-semibold text-navy-900/60 dark:text-slate-400">{t(c.audBn, c.audEn)}</p>
-                    </div>
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================= 03 · SELECTED WORK ================= */
-
-type Project = {
-  name: string;
-  catBn: string;
-  catEn: string;
-  statusBn: string;
-  statusEn: string;
-  real: boolean;
-  descBn: string;
-  descEn: string;
-  shot: string;
-  altBn: string;
-  altEn: string;
-  url: string;
-};
-
-function projectFromDemo(
-  name: string,
-  catBn: string,
-  catEn: string,
-  statusBn: string,
-  statusEn: string,
-  descBn: string,
-  descEn: string,
-): Project {
-  const demo = demoByName(name);
-  return {
-    name,
-    catBn,
-    catEn,
-    statusBn,
-    statusEn,
-    real: false,
-    descBn,
-    descEn,
-    shot: demo.shot,
-    altBn: demo.shotAltBn,
-    altEn: demo.shotAltEn,
-    url: demo.url,
-  };
-}
-
-const PROJECTS: Project[] = [
-  {
-    name: 'English Language Society, MBSTU',
-    catBn: 'Organization Website',
-    catEn: 'Organization Website',
-    statusBn: 'আসল লাইভ প্রজেক্ট',
-    statusEn: 'Actual live project',
-    real: true,
-    descBn: 'MBSTU-এর English Language Society-এর আসল লাইভ ওয়েবসাইট, Shafol-এর তৈরি।',
-    descEn: 'The actual live website of the English Language Society of MBSTU, built by Shafol.',
-    shot: '/els-homepage.jpg',
-    altBn: 'ইংলিশ ল্যাঙ্গুয়েজ সোসাইটির আসল লাইভ ওয়েবসাইটের হোমপেজ',
-    altEn: 'Homepage of the actual live English Language Society website',
-    url: ELS_URL,
-  },
-  projectFromDemo(
-    'Kacchi Adda',
-    'Business Website',
-    'Business Website',
-    'ডেমো ওয়েবসাইট',
-    'Demo website',
-    'বিরিয়ানি হাউসের ডেমো ওয়েবসাইট, যেখানে মেনু, পরিচয় ও যোগাযোগ এক জায়গায় সাজানো।',
-    'A demo website for a biryani house, with menu, story and contact arranged in one place.',
-  ),
-  projectFromDemo(
-    'Alpona Beauty Parlour',
-    'Business Website',
-    'Business Website',
-    'ডেমো ওয়েবসাইট',
-    'Demo website',
-    'বিউটি পার্লারের ডেমো ওয়েবসাইট, সেবা ও যোগাযোগের তথ্য পরিষ্কারভাবে উপস্থাপন করা।',
-    'A demo website for a beauty parlour, presenting services and contact information clearly.',
-  ),
-  projectFromDemo(
-    'FizzHouse',
-    'Creative Brand',
-    'Creative Brand',
-    'কনসেপ্ট ডেমো',
-    'Concept demo',
-    'কাল্পনিক ক্রাফট সোডা ব্র্যান্ডের কনসেপ্ট ডেমো, আমাদের ডিজাইন ও কাজের নমুনা।',
-    'A concept demo for a fictional craft soda brand, a sample of our design and build.',
-  ),
-  projectFromDemo(
-    'Artboard',
-    'Design Studio Concept',
-    'Design Studio Concept',
-    'কনসেপ্ট ডেমো',
-    'Concept demo',
-    'ডিজাইন স্টুডিও ধাঁচের কনসেপ্ট ডেমো, ব্যক্তিগত পোর্টফোলিওর উপস্থাপনার নমুনা হিসেবে।',
-    'A design studio style concept demo, showing how a personal portfolio can be presented.',
-  ),
 ];
 
-function ProjectMeta({ p, large = false }: { p: Project; large?: boolean }) {
-  const { t } = useLanguage();
-  return (
-    <div className={large ? '' : 'mt-5'}>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-xs font-bold tracking-[0.16em] text-aqua-600 dark:text-aqua-300">{t(p.catBn, p.catEn)}</span>
-        <StatusChip bn={p.statusBn} en={p.statusEn} real={p.real} />
-      </div>
-      <h3 className={`mt-3 font-bold text-navy-900 dark:text-white ${large ? 'text-3xl md:text-4xl' : 'text-2xl'}`}>{p.name}</h3>
-      <p className="mt-2 max-w-xl leading-relaxed text-[#697C8A] dark:text-slate-300">{t(p.descBn, p.descEn)}</p>
-      <span className="mt-4 inline-flex items-center gap-2 font-bold text-aqua-600 dark:text-aqua-300">
-        {t('ওয়েবসাইট দেখুন', 'View Website')}
-        <ArrowUpRight size={18} aria-hidden="true" />
-      </span>
-    </div>
-  );
-}
-
-function SelectedWork() {
-  const { t } = useLanguage();
-  const [feature, ...rest] = PROJECTS;
-  return (
-    <section className="border-t border-[#E5EFF1] bg-[#F4FAFB] py-20 transition-colors dark:border-white/10 dark:bg-[#0D1E35] md:py-24">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <SectionHead
-          eyebrowBn="নির্বাচিত কাজ"
-          eyebrowEn="SELECTED PROJECTS"
-          titleBn="আমাদের তৈরি কিছু ওয়েবসাইট দেখুন।"
-          titleEn="See What We Create."
-          subBn="Shafol-এর তৈরি কিছু ওয়েবসাইট, ডিজাইন কনসেপ্ট ও ডিজিটাল অভিজ্ঞতার নমুনা।"
-          subEn="A selection of websites, concepts, and digital experiences created by Shafol."
-        >
-          <Link to="/work" className="btn-outline inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-bold">
-            {t('সব কাজ দেখুন', 'Explore All Projects')}
-            <ArrowRight size={19} aria-hidden="true" />
-          </Link>
-        </SectionHead>
-
-        <Reveal className="mt-14">
-          <a href={feature.url} target="_blank" rel="noopener noreferrer" className="group grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <BrowserFrame
-                shot={feature.shot}
-                altBn={feature.altBn}
-                altEn={feature.altEn}
-                urlLabel="elsmbstu.qzz.io"
-                aspect="aspect-[16/10]"
-              />
-            </div>
-            <div className="lg:col-span-5">
-              <ProjectMeta p={feature} large />
-            </div>
-          </a>
-        </Reveal>
-
-        <div className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-2">
-          {rest.map((p, i) => (
-            <Reveal key={p.name} delay={(i % 2) * 120}>
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
-                <BrowserFrame
-                  shot={p.shot}
-                  altBn={p.altBn}
-                  altEn={p.altEn}
-                  urlLabel={p.url.replace('https://', '').replace(/\/$/, '')}
-                  aspect="aspect-[16/10]"
-                />
-                <ProjectMeta p={p} />
-              </a>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================= 04 · INTERACTIVE WEBSITE EXPLORER ================= */
+const STATS = [
+  { value: 1316, bn: 'ব্যবসা যাচাই করেছি', en: 'Businesses checked' },
+  { value: 249, bn: 'টির কোনো ওয়েবসাইট নেই', en: 'have no website' },
+  { value: 5, bn: 'টি লাইভ ডেমো তৈরি', en: 'live demos made' },
+];
 
 const EXPLORER = [
   {
@@ -1568,12 +1047,23 @@ function ProjectStarter() {
 
 /* ================= PAGE ================= */
 
-export default function Home() {
-  const location = useLocation();
 
-  // Anchor navigation from other pages (Process, Start a Project in the
-  // header) lands here with a hash. Scroll to the section after mount,
-  // through Lenis when it is running.
+export default function Home() {
+  const { t, num } = useLanguage();
+  const location = useLocation();
+  const previewName = t('ইংলিশ ল্যাঙ্গুয়েজ সোসাইটি', 'English Language Society');
+  // Video is in the first paint; it is hidden only for reduced motion or a slow
+  // connection (3G included). Otherwise the bright poster stays. A video error
+  // falls back to the poster too.
+  const [showVideo, setShowVideo] = useState(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoPaused, setVideoPaused] = useState(false);
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
+    const slow = conn ? ['slow-2g', '2g', '3g'].includes(conn.effectiveType ?? '') : false;
+    if (reduced || slow) setShowVideo(false);
+  }, []);
   useEffect(() => {
     if (!location.hash) return;
     const id = location.hash.slice(1);
@@ -1593,15 +1083,209 @@ export default function Home() {
 
   return (
     <>
-      <Hero />
-      <WhatWeBuild />
-      <SelectedWork />
+      {/* ================= HERO ================= */}
+      {/* Video hero: white wavy video bg + poster fallback + bottom scrim. Motto is the biggest message, navy text with a soft white glow, no box behind the text. */}
+      <section
+        className="relative flex min-h-screen flex-col justify-center overflow-hidden pb-20 pt-24 md:pt-28"
+        style={{ minHeight: '100svh' }}
+      >
+        <img
+          src="/hero-video-poster.jpg"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover brightness-95"
+        />
+        {showVideo && (
+          <video
+            className="absolute inset-0 h-full w-full object-cover brightness-95"
+            poster="/hero-video-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            ref={(el) => {
+              videoRef.current = el;
+              if (el) el.muted = true;
+            }}
+            onError={(e) => {
+              // A <source> error (e.g. the mobile source skipped by its media
+              // query) is not a video failure. Hide only when the <video>
+              // itself errors, i.e. every source failed.
+              if (e.target === e.currentTarget) setShowVideo(false);
+            }}
+          >
+            <source src="/hero-video-mobile.mp4" media="(max-width: 768px)" type="video/mp4" />
+            <source src="/hero-video.mp4" type="video/mp4" />
+          </video>
+        )}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(2,12,27,0.55),rgba(2,12,27,0.22)_55%,transparent_100%)]"
+          aria-hidden="true"
+        />
+        {showVideo && (
+          <button
+            type="button"
+            onClick={() => {
+              const v = videoRef.current;
+              if (!v) return;
+              if (v.paused) {
+                v.play();
+                setVideoPaused(false);
+              } else {
+                v.pause();
+                setVideoPaused(true);
+              }
+            }}
+            aria-label={videoPaused ? t('ভিডিও চালান', 'Play video') : t('ভিডিও থামান', 'Pause video')}
+            className="absolute bottom-5 left-5 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-navy-900 shadow-lg transition hover:bg-white active:scale-95"
+          >
+            {videoPaused ? <Play size={20} /> : <Pause size={20} />}
+          </button>
+        )}
+        <div className="relative mx-auto max-w-6xl px-3 text-center lg:px-8">
+          <h1 className="font-hero text-[clamp(1.75rem,9vw,6.5rem)] font-extrabold leading-[1.2] [filter:drop-shadow(0_2px_18px_rgba(2,12,27,0.6))]">
+            <span className="block text-white/90">{t('তুমি সফল হলে,', 'If you succeed,')}</span>
+            <span className="block text-cyan-200/85">{t('সফল হবে বাংলাদেশ', 'Bangladesh will succeed')}</span>
+          </h1>
+          <Reveal delay={200}>
+            <p className="mx-auto mt-6 max-w-3xl text-xl font-bold text-white [filter:drop-shadow(0_2px_12px_rgba(2,12,27,0.65))] md:text-2xl">
+              {t('আপনার কাজের জন্য, আপনার নিজস্ব ওয়েবসাইট।', 'Your Work Deserves a Website.')}
+            </p>
+            <p className="mx-auto mt-3 max-w-3xl leading-relaxed text-white/90 [filter:drop-shadow(0_2px_12px_rgba(2,12,27,0.65))] md:text-lg">
+              {t('শিক্ষার্থী, পেশাজীবী, ফ্রিল্যান্সার ও উদ্যোক্তাদের জন্য Personal Portfolio এবং Professional Website তৈরি করি। পাশাপাশি Business, Brand ও Organization Website নিয়েও কাজ করি।', 'We build Personal Portfolio and Professional Websites for students, professionals, freelancers and entrepreneurs, alongside Business, Brand and Organization websites.')}
+            </p>
+          </Reveal>
+          <Reveal delay={360}>
+            <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
+              <Link
+                to="/work"
+                className="btn-aqua flex items-center justify-center gap-2 rounded-2xl px-8 py-4 text-center text-lg font-bold"
+              >
+                {t('আমাদের কাজ দেখুন', 'See Our Work')}
+                <ArrowRight size={22} />
+              </Link>
+              <a
+                href={waLink(t('আসসালামু আলাইকুম, আমি আমার ব্র্যান্ডের জন্য ওয়েবসাইট চাই।', 'Hello, I want a website for my brand.'))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2.5 rounded-2xl border-2 border-white/70 px-8 py-4 text-lg font-bold text-white transition hover:bg-white/10 active:scale-[0.97]"
+              >
+                <MessageCircle size={22} className="text-[#25D366]" />
+                {t('WhatsApp-এ মেসেজ করুন', 'Message on WhatsApp')}
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================= MOTTO STRIP ================= */}
+      <section className="bg-aqua-400 px-5 py-6 text-center md:py-8">
+        <Reveal direction="none">
+          <p className="font-display text-2xl font-bold leading-snug text-navy-950 md:text-[2rem]">
+            {t('তুমি সফল হলে, সফল হবে বাংলাদেশ', 'If you succeed, Bangladesh will succeed')}
+          </p>
+        </Reveal>
+      </section>
+
+      {/* ================= REAL SITES STRIP (B96) ================= */}
+      <RealSitesStrip />
+
+      {/* ================= STATS STRIP ================= */}
+      <section className="border-y border-slate-200 bg-slate-50 py-10 dark:border-white/10 dark:bg-navy-950">
+        <Reveal direction="none">
+          <div className="mx-auto grid max-w-7xl grid-cols-3 gap-4 px-5 text-center md:gap-8 lg:px-8">
+            {STATS.map((s) => (
+              <div key={s.bn}>
+                <p className="font-display text-3xl font-bold text-navy-900 dark:text-white md:text-5xl">{num(s.value)}</p>
+                <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t(s.bn, s.en)}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ================= ০১ · THE PROBLEM ================= */}
+      <section className="bg-white py-20 transition-colors dark:bg-navy-950 md:py-24">
+        <div className="mx-auto max-w-4xl px-5 text-center">
+          <SectionHeading
+            eyebrow={t('০১', '01')}
+            title={t('আমরা যাচাই করা ৩০০টি ব্যবসার মধ্যে ২৪৯টিরই কোনো ওয়েবসাইট নেই', 'Of the 300 businesses we checked, 249 have no website at all')}
+            subtitle={t('টাঙ্গাইলের ব্যবসাগুলো ভালো চলে, কিন্তু গুগলে খুঁজলে পাওয়া যায় না। কাস্টমার আজকাল আগে অনলাইনে দেখে, তারপর কিনতে যায়। আমরা সেই ব্র্যান্ডগুলোকে ইন্টারনেটে নিয়ে যাই।', "Tangail's businesses do well, but you cannot find them on Google. Today customers look online first, then buy. We bring those brands onto the internet.")}
+          />
+          <Reveal delay={250}>
+            <div className="mt-14 flex items-end justify-center gap-6 sm:gap-12">
+              <div>
+                <div className="font-display text-6xl font-bold text-aqua-600 md:text-8xl">
+                  <CountUp end={249} />
+                </div>
+                <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t('ওয়েবসাইট নেই', 'No website')}</p>
+              </div>
+              <div className="pb-8 text-4xl font-bold text-navy-900/25 dark:text-white/25 md:text-6xl">/</div>
+              <div>
+                <div className="font-display text-6xl font-bold text-navy-900/70 dark:text-white/70 md:text-8xl">
+                  <CountUp end={300} />
+                </div>
+                <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t('ব্যবসা যাচাই করেছি', 'Businesses checked')}</p>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={400}>
+            <div className="mx-auto mt-12 h-4 max-w-xl overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+              <div
+                className="h-full rounded-full bg-aqua-400"
+                style={{ width: `${(249 / 300) * 100}%` }}
+              />
+            </div>
+            <p className="mt-3 text-sm text-navy-900/70 dark:text-slate-400">
+              {t(`অর্থাৎ প্রতি ${num(100)}টি ব্যবসার মধ্যে ${num(83)}টি অনলাইনে খুঁজে পাওয়া যায় না`, `That means ${num(83)} out of every ${num(100)} businesses cannot be found online`)}
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================= ০২ · HOW IT WORKS ================= */}
+      <section className="bg-slate-50 py-20 transition-colors dark:bg-navy-950 md:py-24">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <SectionHeading
+            eyebrow={t('০২', '02')}
+            title={t('মাত্র ৩টি ধাপ, সহজ কথায়', 'Just 3 steps, in simple words')}
+            subtitle={t('কোনো ঝামেলা নেই, কোনো টেকনিক্যাল কথা নেই। আমরা সব কাজ করব, আপনি শুধু দেখে বলবেন।', 'No hassle, no technical talk. We do all the work, you just look and tell us.')}
+          />
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <Reveal key={s.bn.title} delay={i * 150}>
+                <div className="card-hover relative h-full rounded-3xl border border-slate-200 bg-white p-8 dark:border-white/10 dark:bg-navy-900">
+                  <span className="font-display absolute right-6 top-4 text-6xl font-bold text-aqua-400/20">
+                    {num(i + 1)}
+                  </span>
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-aqua-50 text-aqua-600 dark:bg-aqua-400/10 dark:text-aqua-300">
+                    <s.icon size={28} />
+                  </div>
+                  <p className="text-xs font-bold tracking-widest text-aqua-600 dark:text-aqua-300">{t('ধাপ', 'Step')} {num(i + 1)}</p>
+                  <h3 className="mt-1.5 text-xl font-bold text-navy-900 dark:text-white">{t(s.bn.title, s.en.title)}</h3>
+                  <p className="mt-3 leading-relaxed text-navy-900/70 dark:text-slate-300">{t(s.bn.desc, s.en.desc)}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= ০৩ · DEMO SAMPLES ================= */}
+      <DemoSamples siteName={previewName} eyebrow={t('০৩', '03')} />
+
+      {/* ===== KEPT FROM SHAFOL 2.0 (user screenshots, do not remove) ===== */}
       <WebsiteExplorer />
       <Approach />
       <WhyShafol />
       <PricingPreview />
       <FaqSection />
       <ProjectStarter />
+
+      <BigCTA showFacebook />
     </>
   );
 }
