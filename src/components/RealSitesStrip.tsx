@@ -26,9 +26,12 @@ export default function RealSitesStrip() {
       href={ELS_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="demo-tilt w-[300px] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 sm:w-[360px]"
+      className="demo-tilt relative w-[340px] shrink-0 overflow-hidden rounded-3xl border-2 border-navy-900 bg-white dark:border-aqua-400 dark:bg-navy-900 sm:w-[460px]"
       aria-label={t('English Language Society-র লাইভ ওয়েবসাইট খুলুন', 'Open the live English Language Society website')}
     >
+      <span className="absolute left-4 top-4 z-10 rounded-full bg-navy-900 px-3.5 py-1.5 text-xs font-bold text-white dark:bg-aqua-400 dark:text-navy-950">
+        {t('আসল লাইভ প্রজেক্ট · ELS MBSTU', 'REAL LIVE PROJECT · ELS MBSTU')}
+      </span>
       <picture>
         <source srcSet="/els-homepage.webp" type="image/webp" />
         <img
@@ -43,15 +46,22 @@ export default function RealSitesStrip() {
     </a>
   );
 
-  const demoCard = (d: Demo, key: string) => (
+  const demoCard = (d: Demo, key: string, i: number) => (
     <a
       key={key}
       href={d.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="demo-tilt w-[300px] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 sm:w-[360px]"
+      className={`demo-tilt relative shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 ${
+        i % 4 === 1 ? 'w-[300px] sm:w-[440px]' : i % 4 === 3 ? 'w-[260px] sm:w-[300px]' : 'w-[300px] sm:w-[360px]'
+      } ${i % 2 === 1 ? 'sm:translate-y-6' : ''}`}
       aria-label={t(`${d.name}-এর ডেমো ওয়েবসাইট খুলুন`, `Open the ${d.name} demo website`)}
     >
+      <span className="absolute bottom-4 left-4 z-10 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-navy-900 shadow-card backdrop-blur">
+        <span className="text-aqua-600">{t('ডেমো', 'DEMO')}</span>
+        {' · '}
+        {d.name}
+      </span>
       <img
         src={d.shot}
         alt={t(d.shotAltBn, d.shotAltEn)}
@@ -72,6 +82,9 @@ export default function RealSitesStrip() {
               <h2 className="text-2xl font-bold text-navy-900 dark:text-white md:text-3xl">
                 {t('আসল সাইট আর লাইভ ডেমো', 'Real sites and live demos')}
               </h2>
+              <p className="mt-1.5 text-sm font-semibold text-[#697C8A] dark:text-slate-400">
+                {t('১টি আসল লাইভ প্রজেক্ট, ২৭টি ডেমো ওয়েবসাইট। প্রতিটিতে ক্লিক করে লাইভ দেখুন।', '1 real live project, 27 demo websites. Click any frame to see it live.')}
+              </p>
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -95,14 +108,14 @@ export default function RealSitesStrip() {
         </Reveal>
       </div>
       <Reveal delay={150}>
-        <div className={`marquee mt-8 overflow-hidden ${paused ? 'marquee-paused' : ''}`}>
+        <div className={`marquee mt-8 overflow-hidden pb-10 pt-3 ${paused ? 'marquee-paused' : ''}`}>
           <div className="marquee-track flex w-max gap-4 pr-4">
             {elsCard('els-a')}
-            {DEMOS.map((d) => demoCard(d, `a-${d.name}`))}
+            {DEMOS.map((d, i) => demoCard(d, `a-${d.name}`, i))}
             {/* Duplicated copy for the seamless loop; hidden from screen readers. */}
             <div aria-hidden="true" className="contents">
               {elsCard('els-b')}
-              {DEMOS.map((d) => demoCard(d, `b-${d.name}`))}
+              {DEMOS.map((d, i) => demoCard(d, `b-${d.name}`, i))}
             </div>
           </div>
         </div>
