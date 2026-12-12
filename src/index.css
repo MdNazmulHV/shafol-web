@@ -492,3 +492,38 @@ section {
     transition: none;
   }
 }
+
+/* Master creative direction phase 2, 2026-12-12. Digital Craft on the
+   approved light ground: blueprint grid, 300-unit data field, journey
+   path. Transform and opacity only, reduced motion safe. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(0, 180, 216, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 180, 216, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+.dark .blueprint-grid {
+  background-image:
+    linear-gradient(rgba(0, 180, 216, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 180, 216, 0.08) 1px, transparent 1px);
+}
+.data-dot {
+  opacity: 0.14;
+  transform: scale(0.55);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.data-dot-on {
+  opacity: 1;
+  transform: scale(1);
+}
+.journey-line {
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.35), rgba(0, 180, 216, 0.75));
+}
+@media (prefers-reduced-motion: reduce) {
+  .data-dot {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
