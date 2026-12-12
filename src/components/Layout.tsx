@@ -3,6 +3,7 @@ import Header from './Header';
 import Footer from './Footer';
 import WhatsAppFloat from './WhatsAppFloat';
 import ScrollProgress from './ScrollProgress';
+import { BackToTop } from './InteractiveChrome';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export default function Layout() {
@@ -27,6 +28,7 @@ export default function Layout() {
       </main>
       <Footer />
       <WhatsAppFloat />
+      <BackToTop />
     </div>
   );
 }

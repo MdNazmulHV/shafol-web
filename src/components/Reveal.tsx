@@ -48,7 +48,7 @@ export default function Reveal({
         ? 'translateX(16px)'
         : direction === 'none'
           ? 'none'
-          : 'translateY(16px)';
+          : 'translateY(22px)';
 
   return (
     <div
@@ -60,7 +60,7 @@ export default function Reveal({
           : {
               opacity: shown ? 1 : 0,
               transform: shown || offset === 'none' ? undefined : offset,
-              transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
+              transition: 'opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
               transitionDelay: `${delay}ms`,
             }
       }

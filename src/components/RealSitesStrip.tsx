@@ -26,7 +26,7 @@ export default function RealSitesStrip() {
       href={ELS_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="card-hover shot-zoom w-[300px] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 sm:w-[360px]"
+      className="demo-tilt w-[300px] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 sm:w-[360px]"
       aria-label={t('English Language Society-র লাইভ ওয়েবসাইট খুলুন', 'Open the live English Language Society website')}
     >
       <picture>
@@ -49,7 +49,7 @@ export default function RealSitesStrip() {
       href={d.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="card-hover shot-zoom w-[300px] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 sm:w-[360px]"
+      className="demo-tilt w-[300px] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900 sm:w-[360px]"
       aria-label={t(`${d.name}-এর ডেমো ওয়েবসাইট খুলুন`, `Open the ${d.name} demo website`)}
     >
       <img
