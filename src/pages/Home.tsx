@@ -39,32 +39,13 @@ import { useLanguage } from '@/hooks/useLanguage';
    teaser was removed because the kept Pricing Preview replaces it.
    Footer stays the 2.0 footer. */
 
-function Eyebrow({ bn, en, center = false }: { bn: string; en: string; center?: boolean }) {
-  const { t } = useLanguage();
-  return (
-    <p
-      className={`flex items-center gap-3 text-xs font-bold tracking-[0.22em] text-aqua-600 dark:text-aqua-300 ${
-        center ? 'justify-center' : ''
-      }`}
-    >
-      <span className="h-px w-8 bg-aqua-400/70" aria-hidden="true" />
-      {t(bn, en)}
-      {center && <span className="h-px w-8 bg-aqua-400/70" aria-hidden="true" />}
-    </p>
-  );
-}
-
 function SectionHead({
-  eyebrowBn,
-  eyebrowEn,
   titleBn,
   titleEn,
   subBn,
   subEn,
   children,
 }: {
-  eyebrowBn: string;
-  eyebrowEn: string;
   titleBn: string;
   titleEn: string;
   subBn?: string;
@@ -75,8 +56,7 @@ function SectionHead({
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
       <Reveal className="lg:col-span-8">
-        <Eyebrow bn={eyebrowBn} en={eyebrowEn} />
-        <h2 className="mt-4 text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
+        <h2 className="text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
           {t(titleBn, titleEn)}
         </h2>
         {subBn && subEn && (
@@ -111,12 +91,6 @@ const STEPS = [
     bn: { title: 'ওয়েবসাইট বানিয়ে দিই', desc: 'প্যাকেজ বেছে নিলেই কাজ শুরু। দাম আগেই জানিয়ে দেওয়া হবে, পরে কোনো লুকানো খরচ নেই।' },
     en: { title: 'We build the website', desc: 'Work starts once you pick a package. The price is told upfront, with no hidden cost later.' },
   },
-];
-
-const STATS = [
-  { value: 1316, bn: 'ব্যবসা যাচাই করেছি', en: 'Businesses checked' },
-  { value: 249, bn: 'টির কোনো ওয়েবসাইট নেই', en: 'have no website' },
-  { value: 5, bn: 'টি লাইভ ডেমো তৈরি', en: 'live demos made' },
 ];
 
 const EXPLORER = [
@@ -302,8 +276,6 @@ function WebsiteExplorer() {
     <section className="border-t border-[#E5EFF1] bg-white py-20 transition-colors dark:border-white/10 dark:bg-navy-950 md:py-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <SectionHead
-          eyebrowBn="আপনার ওয়েবসাইটের ধারণা"
-          eyebrowEn="EXPLORE YOUR WEBSITE"
           titleBn="আপনার ওয়েবসাইটে কী কী থাকতে পারে?"
           titleEn="What Could Your Website Include?"
           subBn="আপনার প্রয়োজন অনুযায়ী একটি ওয়েবসাইটে কী কী অংশ থাকতে পারে, দেখে নিন।"
@@ -430,8 +402,6 @@ function Approach() {
     <section id="process" className="border-t border-[#E5EFF1] bg-[#F4FAFB] py-20 transition-colors dark:border-white/10 dark:bg-[#0D1E35] md:py-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <SectionHead
-          eyebrowBn="আমাদের কাজের পদ্ধতি"
-          eyebrowEn="HOW WE WORK"
           titleBn="প্রথম আলোচনা থেকে সম্পূর্ণ ওয়েবসাইট পর্যন্ত।"
           titleEn="From First Conversation to a Finished Website."
           subBn="প্রতিটি প্রজেক্ট শুরু হয় আপনার প্রয়োজন বোঝার মাধ্যমে। পরিকল্পনা, ডিজাইন ও ডেভেলপমেন্ট থেকে ওয়েবসাইট চালু করা পর্যন্ত প্রতিটি ধাপেই থাকে একটি সুস্পষ্ট প্রক্রিয়া।"
@@ -538,8 +508,7 @@ function WhyShafol() {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:px-8">
         <Reveal className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <Eyebrow bn="আমাদের কাজের নীতি" en="OUR WORKING PRINCIPLES" />
-            <h2 className="mt-4 text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
+            <h2 className="text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
               {t('পরিকল্পিত কাজ, পরিষ্কার সমঝোতা।', 'Thoughtful Work. Clear Expectations.')}
             </h2>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-[#697C8A] dark:text-slate-300">
@@ -611,8 +580,6 @@ function PricingPreview() {
     <section className="border-t border-[#E5EFF1] bg-[#F4FAFB] py-20 transition-colors dark:border-white/10 dark:bg-[#0D1E35] md:py-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <SectionHead
-          eyebrowBn="প্যাকেজ ও মূল্য"
-          eyebrowEn="PRICING & PACKAGES"
           titleBn="কাজের পরিধি অনুযায়ী স্পষ্ট মূল্য।"
           titleEn="Clear Pricing. Defined Scope."
           subBn="প্রতিটি ওয়েবসাইটের প্রয়োজন আলাদা। পেজের সংখ্যা, ডিজাইনের জটিলতা ও প্রয়োজনীয় ফিচার অনুযায়ী প্রজেক্টের মূল্য নির্ধারণ করা হয়।"
@@ -735,8 +702,7 @@ function FaqSection() {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:px-8">
         <Reveal className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <Eyebrow bn="সাধারণ জিজ্ঞাসা" en="COMMON QUESTIONS" />
-            <h2 className="mt-4 text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
+            <h2 className="text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
               {t('কাজ শুরুর আগে কিছু প্রয়োজনীয় তথ্য।', 'Things Worth Knowing Before You Start.')}
             </h2>
             <Link to="/faq" className="mt-6 inline-flex items-center gap-2 font-bold text-aqua-600 dark:text-aqua-300">
@@ -859,8 +825,7 @@ function ProjectStarter() {
     <section id="start-project" className="border-t border-[#E5EFF1] bg-[#F4FAFB] py-20 transition-colors dark:border-white/10 dark:bg-[#0D1E35] md:py-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:px-8">
         <Reveal className="lg:col-span-5">
-          <Eyebrow bn="আপনার প্রজেক্ট নিয়ে কথা বলুন" en="LET'S DISCUSS YOUR PROJECT" />
-          <h2 className="mt-4 text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
+          <h2 className="text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-[2.6rem] md:leading-[1.25]">
             {t('ওয়েবসাইট তৈরির পরিকল্পনা করছেন?', 'Have a Website in Mind?')}
           </h2>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-[#697C8A] dark:text-slate-300">
@@ -1193,25 +1158,10 @@ export default function Home() {
       {/* ================= REAL SITES STRIP (B96) ================= */}
       <RealSitesStrip />
 
-      {/* ================= STATS STRIP ================= */}
-      <section className="border-y border-slate-200 bg-slate-50 py-10 dark:border-white/10 dark:bg-navy-950">
-        <Reveal direction="none">
-          <div className="mx-auto grid max-w-7xl grid-cols-3 gap-4 px-5 text-center md:gap-8 lg:px-8">
-            {STATS.map((s) => (
-              <div key={s.bn}>
-                <p className="font-display text-3xl font-bold text-navy-900 dark:text-white md:text-5xl">{num(s.value)}</p>
-                <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t(s.bn, s.en)}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ================= ০১ · THE PROBLEM ================= */}
+      {/* ================= THE PROBLEM ================= */}
       <section className="bg-white py-20 transition-colors dark:bg-navy-950 md:py-24">
         <div className="mx-auto max-w-4xl px-5 text-center">
           <SectionHeading
-            eyebrow={t('০১', '01')}
             title={t('আমরা যাচাই করা ৩০০টি ব্যবসার মধ্যে ২৪৯টিরই কোনো ওয়েবসাইট নেই', 'Of the 300 businesses we checked, 249 have no website at all')}
             subtitle={t('টাঙ্গাইলের ব্যবসাগুলো ভালো চলে, কিন্তু গুগলে খুঁজলে পাওয়া যায় না। কাস্টমার আজকাল আগে অনলাইনে দেখে, তারপর কিনতে যায়। আমরা সেই ব্র্যান্ডগুলোকে ইন্টারনেটে নিয়ে যাই।', "Tangail's businesses do well, but you cannot find them on Google. Today customers look online first, then buy. We bring those brands onto the internet.")}
           />
@@ -1246,11 +1196,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= ০২ · HOW IT WORKS ================= */}
+      {/* ================= HOW IT WORKS ================= */}
       <section className="bg-slate-50 py-20 transition-colors dark:bg-navy-950 md:py-24">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <SectionHeading
-            eyebrow={t('০২', '02')}
             title={t('মাত্র ৩টি ধাপ, সহজ কথায়', 'Just 3 steps, in simple words')}
             subtitle={t('কোনো ঝামেলা নেই, কোনো টেকনিক্যাল কথা নেই। আমরা সব কাজ করব, আপনি শুধু দেখে বলবেন।', 'No hassle, no technical talk. We do all the work, you just look and tell us.')}
           />
@@ -1274,8 +1223,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= ০৩ · DEMO SAMPLES ================= */}
-      <DemoSamples siteName={previewName} eyebrow={t('০৩', '03')} />
+      {/* ================= DEMO SAMPLES ================= */}
+      <DemoSamples siteName={previewName} />
 
       {/* ===== KEPT FROM SHAFOL 2.0 (user screenshots, do not remove) ===== */}
       <WebsiteExplorer />
