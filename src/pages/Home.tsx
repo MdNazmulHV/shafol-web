@@ -1094,11 +1094,11 @@ export default function Home() {
           alt=""
           aria-hidden="true"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover brightness-95"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         {showVideo && (
           <video
-            className="absolute inset-0 h-full w-full object-cover brightness-95"
+            className="absolute inset-0 h-full w-full object-cover"
             poster="/hero-video-poster.jpg"
             autoPlay
             muted
@@ -1122,7 +1122,7 @@ export default function Home() {
           </video>
         )}
         <div
-          className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(2,12,27,0.55),rgba(2,12,27,0.22)_55%,transparent_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(255,255,255,0.62),rgba(255,255,255,0.28)_55%,transparent_100%)]"
           aria-hidden="true"
         />
         {showVideo && (
@@ -1146,15 +1146,15 @@ export default function Home() {
           </button>
         )}
         <div className="relative mx-auto max-w-6xl px-3 text-center lg:px-8">
-          <h1 className="font-hero text-[clamp(1.75rem,9vw,6.5rem)] font-extrabold leading-[1.2] [filter:drop-shadow(0_2px_18px_rgba(2,12,27,0.6))]">
-            <span className="block text-white/90">{t('তুমি সফল হলে,', 'If you succeed,')}</span>
-            <span className="block text-cyan-200/85">{t('সফল হবে বাংলাদেশ', 'Bangladesh will succeed')}</span>
+          <h1 className="font-hero text-[clamp(1.75rem,9vw,6.5rem)] font-extrabold leading-[1.2] [filter:drop-shadow(0_2px_18px_rgba(255,255,255,0.75))]">
+            <span className="block text-navy-900">{t('তুমি সফল হলে,', 'If you succeed,')}</span>
+            <span className="block text-aqua-600">{t('সফল হবে বাংলাদেশ', 'Bangladesh will succeed')}</span>
           </h1>
           <Reveal delay={200}>
-            <p className="mx-auto mt-6 max-w-3xl text-xl font-bold text-white [filter:drop-shadow(0_2px_12px_rgba(2,12,27,0.65))] md:text-2xl">
+            <p className="mx-auto mt-6 max-w-3xl text-xl font-bold text-navy-900 [filter:drop-shadow(0_2px_12px_rgba(255,255,255,0.8))] md:text-2xl">
               {t('আপনার কাজের জন্য, আপনার নিজস্ব ওয়েবসাইট।', 'Your Work Deserves a Website.')}
             </p>
-            <p className="mx-auto mt-3 max-w-3xl leading-relaxed text-white/90 [filter:drop-shadow(0_2px_12px_rgba(2,12,27,0.65))] md:text-lg">
+            <p className="mx-auto mt-3 max-w-3xl leading-relaxed text-navy-900/80 [filter:drop-shadow(0_2px_12px_rgba(255,255,255,0.8))] md:text-lg">
               {t('শিক্ষার্থী, পেশাজীবী, ফ্রিল্যান্সার ও উদ্যোক্তাদের জন্য Personal Portfolio এবং Professional Website তৈরি করি। পাশাপাশি Business, Brand ও Organization Website নিয়েও কাজ করি।', 'We build Personal Portfolio and Professional Websites for students, professionals, freelancers and entrepreneurs, alongside Business, Brand and Organization websites.')}
             </p>
           </Reveal>
@@ -1171,7 +1171,7 @@ export default function Home() {
                 href={waLink(t('আসসালামু আলাইকুম, আমি আমার ব্র্যান্ডের জন্য ওয়েবসাইট চাই।', 'Hello, I want a website for my brand.'))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 rounded-2xl border-2 border-white/70 px-8 py-4 text-lg font-bold text-white transition hover:bg-white/10 active:scale-[0.97]"
+                className="flex items-center justify-center gap-2.5 rounded-2xl border-2 border-navy-900/30 bg-white/60 px-8 py-4 text-lg font-bold text-navy-900 transition hover:bg-white active:scale-[0.97]"
               >
                 <MessageCircle size={22} className="text-[#25D366]" />
                 {t('WhatsApp-এ মেসেজ করুন', 'Message on WhatsApp')}
