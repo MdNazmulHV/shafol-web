@@ -326,3 +326,169 @@ section {
   --shafol-border: #e5eff1;
   --shafol-aqua-surface: #eaf7f7;
 }
+
+/* Futuristic interactive layer, 2026-12-12. Transform and opacity only,
+   no layout shift. Every effect is disabled for reduced motion and
+   pointer effects only run on fine pointers from the React side. */
+
+/* Hero parallax: JS writes --mx and --my in the range -1 to 1 on the
+   hero section through requestAnimationFrame. Layers move at
+   different depths over the white wave video, and the soft white
+   light follows the pointer a little. */
+.hero-stage {
+  --mx: 0;
+  --my: 0;
+}
+.hero-media-layer {
+  transform: scale(1.06)
+    translate3d(calc(var(--mx) * -12px), calc(var(--my) * -8px), 0);
+  will-change: transform;
+}
+.hero-light-layer {
+  background: radial-gradient(
+    ellipse 75% 65% at calc(50% + var(--mx) * 8%) calc(50% + var(--my) * 8%),
+    rgba(255, 255, 255, 0.62),
+    rgba(255, 255, 255, 0.28) 55%,
+    transparent 100%
+  );
+}
+.hero-depth-1 {
+  transform: translate3d(calc(var(--mx) * 7px), calc(var(--my) * 5px), 0);
+  will-change: transform;
+}
+.hero-depth-2 {
+  transform: translate3d(calc(var(--mx) * 13px), calc(var(--my) * 9px), 0);
+  will-change: transform;
+}
+.hero-depth-3 {
+  transform: translate3d(calc(var(--mx) * 4px), calc(var(--my) * 3px), 0);
+  will-change: transform;
+}
+
+/* Magnetic primary buttons: the wrapper is moved by JS a few pixels
+   toward the pointer and springs back on leave. */
+.magnetic {
+  display: inline-flex;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.magnetic.is-pulled {
+  transition: transform 0.12s ease-out;
+}
+
+/* Animated scroll indicator under the hero buttons. */
+@keyframes scroll-cue-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.scroll-cue-dot {
+  animation: scroll-cue-dot 2.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Live studio status dot. */
+@keyframes status-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 180, 216, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(0, 180, 216, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 180, 216, 0);
+  }
+}
+.status-dot-open {
+  animation: status-pulse 2.2s ease-out infinite;
+}
+
+/* Demo marquee cards: lift, gentle tilt and image zoom on hover or
+   keyboard focus. The marquee itself already pauses on hover. */
+.marquee {
+  perspective: 1200px;
+}
+.demo-tilt {
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1.2, 0.36, 1),
+    box-shadow 0.45s ease, border-color 0.45s ease;
+}
+.demo-tilt:hover,
+.demo-tilt:focus-visible {
+  transform: translateY(-8px) rotateX(4deg) rotateY(-4deg) scale(1.02);
+  box-shadow: 0 24px 48px rgba(10, 25, 47, 0.16),
+    0 0 0 2px rgba(0, 180, 216, 0.55);
+  border-color: rgba(0, 180, 216, 0.6);
+}
+.demo-tilt img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.demo-tilt:hover img,
+.demo-tilt:focus-visible img {
+  transform: scale(1.06);
+}
+
+/* Explorer preview polish: the incoming section rises with a touch
+   more travel, and the segment rail under the preview fills. */
+@keyframes explorer-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.explorer-in {
+  animation: explorer-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.explorer-segment {
+  transition: background-color 0.35s ease, transform 0.35s ease;
+}
+
+/* Problem section proportion bar grows when it scrolls into view.
+   Width is set inline from React once visible. */
+.proportion-bar {
+  transition: width 1.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Back to top button entrance. */
+.back-to-top {
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-media-layer,
+  .hero-depth-1,
+  .hero-depth-2,
+  .hero-depth-3,
+  .magnetic,
+  .demo-tilt:hover,
+  .demo-tilt:focus-visible,
+  .demo-tilt:hover img,
+  .demo-tilt:focus-visible img {
+    transform: none;
+  }
+  .scroll-cue-dot,
+  .status-dot-open,
+  .explorer-in {
+    animation: none;
+  }
+  .proportion-bar,
+  .back-to-top,
+  .demo-tilt,
+  .demo-tilt img {
+    transition: none;
+  }
+}
