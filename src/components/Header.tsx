@@ -1,53 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Home, Menu, X, MessageCircle } from 'lucide-react';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import LanguageToggle from './LanguageToggle';
 import { useLanguage } from '@/hooks/useLanguage';
-import { getLenis } from '@/lib/lenis';
 import { waLink } from '@/constants';
 
-// SHAFOL 2.0 navigation. Process anchors to the approach section on the
-// homepage. The primary CTA anchors to the project starter there too.
-type NavItem = { to: string; bn: string; en: string; anchor?: string };
-
-const DESKTOP_NAV: NavItem[] = [
+const DESKTOP_NAV = [
   { to: '/', bn: 'হোম', en: 'Home' },
   { to: '/services', bn: 'সেবা', en: 'Services' },
+  { to: '/pricing', bn: 'প্যাকেজ', en: 'Pricing' },
   { to: '/work', bn: 'কাজ', en: 'Work' },
-  { to: '/#process', bn: 'প্রক্রিয়া', en: 'Process', anchor: 'process' },
-  { to: '/pricing', bn: 'মূল্য', en: 'Pricing' },
-  { to: '/about', bn: 'আমাদের সম্পর্কে', en: 'About' },
   { to: '/contact', bn: 'যোগাযোগ', en: 'Contact' },
 ];
 
-const NAV: NavItem[] = [
+const NAV = [
   ...DESKTOP_NAV,
   { to: '/enquiry', bn: 'ওয়েবসাইট বানাতে চান?', en: 'Want a website?' },
+  { to: '/about', bn: 'আমাদের কথা', en: 'About Us' },
   { to: '/faq', bn: 'প্রশ্নোত্তর', en: 'FAQ' },
   { to: '/tools', bn: 'টুলস', en: 'Tools' },
 ];
-
-/** Smooth-scroll to a homepage section, through Lenis when it runs. */
-export function scrollToSection(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return false;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lenis = getLenis();
-  if (lenis) {
-    lenis.scrollTo(el, { offset: -84, immediate: reduced });
-  } else {
-    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-  }
-  return true;
-}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
@@ -56,18 +35,6 @@ export default function Header() {
     'আসসালামু আলাইকুম, আমি আমার ব্র্যান্ডের জন্য ওয়েবসাইট চাই।',
     'Hello, I want a website for my brand.',
   );
-
-  // Homepage section links: scroll in place when already home, otherwise
-  // navigate home with the hash and let Home scroll after mount.
-  const goToSection = (id: string) => {
-    setOpen(false);
-    if (location.pathname === '/') {
-      window.history.replaceState(null, '', `#${id}`);
-      scrollToSection(id);
-    } else {
-      navigate(`/#${id}`);
-    }
-  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -131,56 +98,39 @@ export default function Header() {
           <Logo size={40} />
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label={t('প্রধান মেনু', 'Main menu')}>
-          {DESKTOP_NAV.map((n) => {
-            const linkClass = (isActive: boolean) =>
-              `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-200 ${
-                isActive
-                  ? 'bg-aqua-50 font-bold text-aqua-700 dark:bg-aqua-400/15 dark:text-aqua-300'
-                  : 'text-navy-900/70 hover:bg-slate-100 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
-              }`;
-            if (n.anchor) {
-              const isActive = location.pathname === '/' && location.hash === `#${n.anchor}`;
-              return (
-                <a
-                  key={n.to}
-                  href={n.to}
-                  aria-current={isActive ? 'true' : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    goToSection(n.anchor as string);
-                  }}
-                  className={linkClass(isActive)}
-                >
-                  {t(n.bn, n.en)}
-                </a>
-              );
-            }
-            return (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => linkClass(isActive)}>
-                {t(n.bn, n.en)}
-              </NavLink>
-            );
-          })}
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t('প্রধান মেনু', 'Main menu')}>
+          {DESKTOP_NAV.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              className={({ isActive }) =>
+                `whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-aqua-50 font-bold text-aqua-700 dark:bg-aqua-400/15 dark:text-aqua-300'
+                    : 'text-navy-900/70 hover:bg-slate-100 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
+                }`
+              }
+            >
+              {t(n.bn, n.en)}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="flex items-center gap-1.5">
           <LanguageToggle />
           <ThemeToggle />
           <a
-            href="/#start-project"
-            onClick={(e) => {
-              e.preventDefault();
-              goToSection('start-project');
-            }}
+            href={waLink(waMsg)}
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn-aqua hidden shrink-0 whitespace-nowrap rounded-2xl px-5 py-2.5 text-base font-semibold md:inline-flex"
           >
-            {t('প্রজেক্ট শুরু করুন', 'Start a Project')}
+            {t('মেসেজ করুন', 'Message Us')}
           </a>
           <button
             ref={menuBtnRef}
             onClick={() => setOpen(!open)}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-navy-900 transition hover:bg-slate-100 active:scale-95 dark:border-white/15 dark:bg-navy-900 dark:text-white dark:hover:bg-white/10 xl:hidden"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-navy-900 transition hover:bg-slate-100 active:scale-95 dark:border-white/15 dark:bg-navy-900 dark:text-white dark:hover:bg-white/10 lg:hidden"
             aria-label={open ? t('মেনু বন্ধ করুন', 'Close menu') : t('মেনু খুলুন', 'Open menu')}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -199,60 +149,38 @@ export default function Header() {
       <div
         id="mobile-menu"
         ref={menuRef}
-        className={`fixed inset-0 top-16 z-40 bg-white/95 backdrop-blur-xl transition-all duration-300 dark:bg-navy-950/95 md:top-[72px] xl:hidden ${
+        className={`fixed inset-0 top-16 z-40 bg-white/95 backdrop-blur-xl transition-all duration-300 dark:bg-navy-950/95 md:top-[72px] lg:hidden ${
           open ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
       >
         <nav className="flex h-full flex-col gap-1 overflow-y-auto px-6 py-6" aria-label={t('মোবাইল মেনু', 'Mobile menu')}>
-          {NAV.map((n, i) => {
-            const itemClass = (isActive: boolean) =>
-              `flex items-center gap-2.5 rounded-2xl px-4 py-3.5 text-xl font-semibold transition-all duration-300 ${
-                open ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'
-              } ${
-                isActive
-                  ? 'bg-aqua-50 font-semibold text-aqua-700 dark:bg-aqua-400/15 dark:text-aqua-300'
-                  : 'text-navy-900/80 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10'
-              }`;
-            const style = { transitionDelay: open ? `${i * 40}ms` : '0ms' };
-            if (n.anchor) {
-              return (
-                <a
-                  key={n.to}
-                  href={n.to}
-                  style={style}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    goToSection(n.anchor as string);
-                  }}
-                  className={itemClass(location.pathname === '/' && location.hash === `#${n.anchor}`)}
-                >
-                  {t(n.bn, n.en)}
-                </a>
-              );
-            }
-            return (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.to === '/'}
-                style={style}
-                className={({ isActive }) => itemClass(isActive)}
-              >
-                {i === 0 && <Home size={20} aria-hidden="true" />}
-                {t(n.bn, n.en)}
-              </NavLink>
-            );
-          })}
+          {NAV.map((n, i) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              style={{ transitionDelay: open ? `${i * 40}ms` : '0ms' }}
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 rounded-2xl px-4 py-3.5 text-xl font-semibold transition-all duration-300 ${
+                  open ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'
+                } ${
+                  isActive
+                    ? 'bg-aqua-50 font-semibold text-aqua-700 dark:bg-aqua-400/15 dark:text-aqua-300'
+                    : 'text-navy-900/80 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10'
+                }`
+              }
+            >
+              {i === 0 && <Home size={20} aria-hidden="true" />}
+              {t(n.bn, n.en)}
+            </NavLink>
+          ))}
           <div className="mt-auto flex flex-col gap-3 pb-8">
             <a
-              href="/#start-project"
-              onClick={(e) => {
-                e.preventDefault();
-                goToSection('start-project');
-              }}
+              href={waLink(waMsg)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-aqua rounded-2xl px-5 py-4 text-center text-lg font-bold"
             >
-              {t('প্রজেক্ট শুরু করুন', 'Start a Project')}
+              {t('মেসেজ করুন', 'Message Us')}
             </a>
             <a
               href={waLink(waMsg)}
