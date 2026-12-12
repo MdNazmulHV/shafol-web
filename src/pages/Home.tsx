@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
@@ -28,6 +28,7 @@ import DemoSamples from '@/components/DemoSamples';
 import RealSitesStrip from '@/components/RealSitesStrip';
 import Reveal from '@/components/Reveal';
 import BigCTA from '@/components/BigCTA';
+import { StudioStatus } from '@/components/InteractiveChrome';
 import { getLenis } from '@/lib/lenis';
 import { waLink } from '@/constants';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -74,6 +75,86 @@ function SectionHead({
   );
 }
 
+
+/**
+ * Magnetic hover for the hero buttons. Fine pointers only, a few
+ * pixels toward the cursor, spring back on leave. Transform only,
+ * the button itself keeps its own hover and press states.
+ */
+function Magnetic({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+
+  const onMove = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * 12;
+    const y = ((e.clientY - r.top) / r.height - 0.5) * 8;
+    el.classList.add('is-pulled');
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+  };
+
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.remove('is-pulled');
+    el.style.transform = '';
+  };
+
+  return (
+    <span ref={ref} className="magnetic" onPointerMove={onMove} onPointerLeave={onLeave}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * The 249 of 300 proportion bar grows from zero when it scrolls
+ * into view, once, matching the counters above it. Reduced motion
+ * shows the final width immediately.
+ */
+function ProportionBar() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setVisible(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="mx-auto mt-12 h-4 max-w-xl overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"
+      role="img"
+      aria-label="249 / 300"
+    >
+      <div
+        className="proportion-bar h-full rounded-full bg-aqua-400"
+        style={{ width: visible ? `${(249 / 300) * 100}%` : '0%' }}
+      />
+    </div>
+  );
+}
 
 const STEPS = [
   {
@@ -170,7 +251,7 @@ function ExplorerPreview({ activeId }: { activeId: string }) {
   const { t } = useLanguage();
   const bar = 'rounded bg-slate-200 dark:bg-white/15';
   return (
-    <div key={activeId} className="hero-showcase-in p-6 md:p-8" aria-hidden="true">
+    <div key={activeId} className="explorer-in p-6 md:p-8" aria-hidden="true">
       {activeId === 'intro' && (
         <div>
           <p className="text-xs font-bold tracking-[0.18em] text-aqua-600 dark:text-aqua-300">{t('হ্যালো, আমি', 'HELLO, I AM')}</p>
@@ -306,6 +387,9 @@ function WebsiteExplorer() {
                     aria-controls="explorer-panel"
                     tabIndex={selected ? 0 : -1}
                     onClick={() => setActive(i)}
+                    onMouseEnter={() => {
+                      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) setActive(i);
+                    }}
                     className={`flex min-h-[52px] items-center gap-3 rounded-2xl border px-4 py-3 text-left font-bold transition active:scale-[0.98] ${
                       selected
                         ? 'border-aqua-400 bg-[#EAF7F7] text-navy-900 dark:bg-aqua-400/15 dark:text-white'
@@ -345,6 +429,16 @@ function WebsiteExplorer() {
               >
                 <ExplorerPreview activeId={item.id} />
               </div>
+            </div>
+            <div className="mt-5 flex gap-2" aria-hidden="true">
+              {EXPLORER.map((s, i) => (
+                <span
+                  key={s.id}
+                  className={`explorer-segment h-1.5 flex-1 rounded-full ${
+                    i === active ? 'bg-aqua-400' : i < active ? 'bg-aqua-400/40' : 'bg-slate-200 dark:bg-white/15'
+                  }`}
+                />
+              ))}
             </div>
           </Reveal>
         </div>
@@ -1046,12 +1140,56 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [location.hash]);
 
+  const heroRef = useRef<HTMLElement | null>(null);
+  const heroRaf = useRef(0);
+
+  // Hero parallax: pointer position becomes --mx and --my in the
+  // range -1 to 1, written at most once per frame. Fine pointers
+  // only, so touch scrolling never fights it, and reduced motion
+  // keeps the hero still.
+  const onHeroPointer = (e: ReactPointerEvent<HTMLElement>) => {
+    const el = heroRef.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    cancelAnimationFrame(heroRaf.current);
+    heroRaf.current = requestAnimationFrame(() => {
+      el.style.setProperty('--mx', mx.toFixed(3));
+      el.style.setProperty('--my', my.toFixed(3));
+    });
+  };
+
+  const onHeroLeave = () => {
+    const el = heroRef.current;
+    if (!el) return;
+    cancelAnimationFrame(heroRaf.current);
+    el.style.setProperty('--mx', '0');
+    el.style.setProperty('--my', '0');
+  };
+
+  const scrollToExplore = () => {
+    const el = document.getElementById('explore');
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -84, immediate: reduced });
+    } else {
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    }
+  };
+
   return (
     <>
       {/* ================= HERO ================= */}
       {/* Video hero: white wavy video bg + poster fallback + bottom scrim. Motto is the biggest message, navy text with a soft white glow, no box behind the text. */}
       <section
-        className="relative flex min-h-screen flex-col justify-center overflow-hidden pb-20 pt-24 md:pt-28"
+        ref={heroRef}
+        onPointerMove={onHeroPointer}
+        onPointerLeave={onHeroLeave}
+        className="hero-stage relative flex min-h-screen flex-col justify-center overflow-hidden pb-24 pt-24 md:pt-28"
         style={{ minHeight: '100svh' }}
       >
         <img
@@ -1059,11 +1197,11 @@ export default function Home() {
           alt=""
           aria-hidden="true"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="hero-media-layer absolute inset-0 h-full w-full object-cover"
         />
         {showVideo && (
           <video
-            className="absolute inset-0 h-full w-full object-cover"
+            className="hero-media-layer absolute inset-0 h-full w-full object-cover"
             poster="/hero-video-poster.jpg"
             autoPlay
             muted
@@ -1087,7 +1225,7 @@ export default function Home() {
           </video>
         )}
         <div
-          className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(255,255,255,0.62),rgba(255,255,255,0.28)_55%,transparent_100%)]"
+          className="hero-light-layer absolute inset-0"
           aria-hidden="true"
         />
         {showVideo && (
@@ -1111,43 +1249,60 @@ export default function Home() {
           </button>
         )}
         <div className="relative mx-auto max-w-6xl px-3 text-center lg:px-8">
-          <h1 className="font-hero text-[clamp(1.75rem,9vw,6.5rem)] font-extrabold leading-[1.2] [filter:drop-shadow(0_2px_18px_rgba(255,255,255,0.75))]">
+          <h1 className="hero-depth-1 font-hero text-[clamp(1.75rem,9vw,6.5rem)] font-extrabold leading-[1.2] [filter:drop-shadow(0_2px_18px_rgba(255,255,255,0.75))]">
             <span className="block text-navy-900">{t('তুমি সফল হলে,', 'If you succeed,')}</span>
             <span className="block text-aqua-600">{t('সফল হবে বাংলাদেশ', 'Bangladesh will succeed')}</span>
           </h1>
           <Reveal delay={200}>
-            <p className="mx-auto mt-6 max-w-3xl text-xl font-bold text-navy-900 [filter:drop-shadow(0_2px_12px_rgba(255,255,255,0.8))] md:text-2xl">
+            <p className="hero-depth-2 mx-auto mt-6 max-w-3xl text-xl font-bold text-navy-900 [filter:drop-shadow(0_2px_12px_rgba(255,255,255,0.8))] md:text-2xl">
               {t('আপনার কাজের জন্য, আপনার নিজস্ব ওয়েবসাইট।', 'Your Work Deserves a Website.')}
             </p>
-            <p className="mx-auto mt-3 max-w-3xl leading-relaxed text-navy-900/80 [filter:drop-shadow(0_2px_12px_rgba(255,255,255,0.8))] md:text-lg">
+            <p className="hero-depth-3 mx-auto mt-3 max-w-3xl leading-relaxed text-navy-900/80 [filter:drop-shadow(0_2px_12px_rgba(255,255,255,0.8))] md:text-lg">
               {t('শিক্ষার্থী, পেশাজীবী, ফ্রিল্যান্সার ও উদ্যোক্তাদের জন্য Personal Portfolio এবং Professional Website তৈরি করি। পাশাপাশি Business, Brand ও Organization Website নিয়েও কাজ করি।', 'We build Personal Portfolio and Professional Websites for students, professionals, freelancers and entrepreneurs, alongside Business, Brand and Organization websites.')}
             </p>
           </Reveal>
           <Reveal delay={360}>
-            <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
-              <Link
-                to="/work"
-                className="btn-aqua flex items-center justify-center gap-2 rounded-2xl px-8 py-4 text-center text-lg font-bold"
-              >
-                {t('আমাদের কাজ দেখুন', 'See Our Work')}
-                <ArrowRight size={22} />
-              </Link>
-              <a
-                href={waLink(t('আসসালামু আলাইকুম, আমি আমার ব্র্যান্ডের জন্য ওয়েবসাইট চাই।', 'Hello, I want a website for my brand.'))}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 rounded-2xl border-2 border-navy-900/30 bg-white/60 px-8 py-4 text-lg font-bold text-navy-900 transition hover:bg-white active:scale-[0.97]"
-              >
-                <MessageCircle size={22} className="text-[#25D366]" />
-                {t('WhatsApp-এ মেসেজ করুন', 'Message on WhatsApp')}
-              </a>
+            <div className="hero-depth-2 mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Magnetic>
+                <Link
+                  to="/work"
+                  className="btn-aqua flex items-center justify-center gap-2 rounded-2xl px-8 py-4 text-center text-lg font-bold"
+                >
+                  {t('আমাদের কাজ দেখুন', 'See Our Work')}
+                  <ArrowRight size={22} />
+                </Link>
+              </Magnetic>
+              <Magnetic>
+                <a
+                  href={waLink(t('আসসালামু আলাইকুম, আমি আমার ব্র্যান্ডের জন্য ওয়েবসাইট চাই।', 'Hello, I want a website for my brand.'))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2.5 rounded-2xl border-2 border-navy-900/30 bg-white/60 px-8 py-4 text-lg font-bold text-navy-900 transition hover:bg-white active:scale-[0.97]"
+                >
+                  <MessageCircle size={22} className="text-[#25D366]" />
+                  {t('WhatsApp-এ মেসেজ করুন', 'Message on WhatsApp')}
+                </a>
+              </Magnetic>
+            </div>
+          </Reveal>
+          <Reveal delay={520}>
+            <div className="hero-depth-3 mt-8 flex justify-center">
+              <StudioStatus />
             </div>
           </Reveal>
         </div>
+        <button
+          type="button"
+          onClick={scrollToExplore}
+          aria-label={t('নিচে দেখুন', 'Scroll down to explore')}
+          className="absolute bottom-5 left-1/2 z-10 flex h-12 w-8 -translate-x-1/2 items-start justify-center rounded-full border-2 border-navy-900/30 bg-white/40 pt-2 transition hover:border-aqua-500 hover:bg-white/70 active:scale-95"
+        >
+          <span aria-hidden="true" className="scroll-cue-dot h-2 w-2 rounded-full bg-aqua-600" />
+        </button>
       </section>
 
       {/* ================= MOTTO STRIP ================= */}
-      <section className="bg-aqua-400 px-5 py-6 text-center md:py-8">
+      <section id="explore" className="bg-aqua-400 px-5 py-6 text-center md:py-8">
         <Reveal direction="none">
           <p className="font-display text-2xl font-bold leading-snug text-navy-950 md:text-[2rem]">
             {t('তুমি সফল হলে, সফল হবে বাংলাদেশ', 'If you succeed, Bangladesh will succeed')}
@@ -1168,14 +1323,14 @@ export default function Home() {
           <Reveal delay={250}>
             <div className="mt-14 flex items-end justify-center gap-6 sm:gap-12">
               <div>
-                <div className="font-display text-6xl font-bold text-aqua-600 md:text-8xl">
+                <div className="font-display text-6xl font-bold tabular-nums text-aqua-600 md:text-8xl">
                   <CountUp end={249} />
                 </div>
                 <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t('ওয়েবসাইট নেই', 'No website')}</p>
               </div>
               <div className="pb-8 text-4xl font-bold text-navy-900/25 dark:text-white/25 md:text-6xl">/</div>
               <div>
-                <div className="font-display text-6xl font-bold text-navy-900/70 dark:text-white/70 md:text-8xl">
+                <div className="font-display text-6xl font-bold tabular-nums text-navy-900/70 dark:text-white/70 md:text-8xl">
                   <CountUp end={300} />
                 </div>
                 <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t('ব্যবসা যাচাই করেছি', 'Businesses checked')}</p>
@@ -1183,12 +1338,7 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal delay={400}>
-            <div className="mx-auto mt-12 h-4 max-w-xl overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
-              <div
-                className="h-full rounded-full bg-aqua-400"
-                style={{ width: `${(249 / 300) * 100}%` }}
-              />
-            </div>
+            <ProportionBar />
             <p className="mt-3 text-sm text-navy-900/70 dark:text-slate-400">
               {t(`অর্থাৎ প্রতি ${num(100)}টি ব্যবসার মধ্যে ${num(83)}টি অনলাইনে খুঁজে পাওয়া যায় না`, `That means ${num(83)} out of every ${num(100)} businesses cannot be found online`)}
             </p>
