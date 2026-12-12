@@ -110,11 +110,14 @@ function Magnetic({ children }: { children: ReactNode }) {
 }
 
 /**
- * The 249 of 300 proportion bar grows from zero when it scrolls
- * into view, once, matching the counters above it. Reduced motion
- * shows the final width immediately.
+ * The 300-unit data field. Every dot is one sampled business:
+ * 249 aqua units had no website, 51 pale units had one. Dots light
+ * up in a wave when the field scrolls into view, once. Reduced
+ * motion shows the final field immediately. Graphics carry the
+ * finding, the label beside it stays one line.
  */
-function ProportionBar() {
+function DataField() {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -135,7 +138,7 @@ function ProportionBar() {
           obs.disconnect();
         }
       },
-      { threshold: 0.5 },
+      { threshold: 0.35 },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -144,14 +147,25 @@ function ProportionBar() {
   return (
     <div
       ref={ref}
-      className="mx-auto mt-12 h-4 max-w-xl overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"
       role="img"
-      aria-label="249 / 300"
+      aria-label={t(
+        '৩০০টি ব্যবসার মধ্যে ২৪৯টির ওয়েবসাইট নেই, ৫১টির আছে',
+        '249 of 300 sampled businesses had no website, 51 had one',
+      )}
+      className="grid grid-cols-[repeat(20,1fr)] gap-[5px] sm:gap-[7px]"
     >
-      <div
-        className="proportion-bar h-full rounded-full bg-aqua-400"
-        style={{ width: visible ? `${(249 / 300) * 100}%` : '0%' }}
-      />
+      {Array.from({ length: 300 }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className={`data-dot aspect-square rounded-[3px] ${
+            i < 249
+              ? 'bg-aqua-500 dark:bg-aqua-400'
+              : 'bg-slate-200 dark:bg-white/15'
+          } ${visible ? 'data-dot-on' : ''}`}
+          style={{ transitionDelay: visible ? `${Math.min(i * 4, 1100)}ms` : '0ms' }}
+        />
+      ))}
     </div>
   );
 }
@@ -396,6 +410,9 @@ function WebsiteExplorer() {
                         : 'border-[#E5EFF1] bg-white text-navy-900/70 hover:border-aqua-300 hover:text-navy-900 dark:border-white/10 dark:bg-navy-900 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
+                    <span className={`font-display text-sm font-bold tabular-nums ${selected ? 'text-aqua-600 dark:text-aqua-300' : 'text-[#697C8A]/70'}`} aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                     <s.icon size={19} aria-hidden="true" className={selected ? 'text-aqua-600 dark:text-aqua-300' : 'text-[#697C8A]'} />
                     {t(s.bn, s.en)}
                   </button>
@@ -419,7 +436,9 @@ function WebsiteExplorer() {
                 <span className="truncate rounded-md bg-white px-3 py-1 text-xs font-medium text-[#697C8A] dark:bg-white/10 dark:text-slate-300">
                   {t('আপনার-নাম.com', 'your-name.com')}
                 </span>
-                <span className="ml-auto text-xs font-bold text-aqua-600 dark:text-aqua-300">{t(item.bn, item.en)}</span>
+                <span className="ml-auto hidden max-w-[55%] truncate text-xs font-bold text-aqua-600 dark:text-aqua-300 sm:block">
+                  {String(active + 1).padStart(2, '0')} · {t(item.bn, item.en)} · {t('উদ্দেশ্য: ', 'Purpose: ')}{t(item.descBn, item.descEn)}
+                </span>
               </div>
               <div
                 role="tabpanel"
@@ -549,7 +568,7 @@ function Approach() {
             className="mt-10 rounded-[24px] border border-[#E5EFF1] bg-white p-7 shadow-card dark:border-white/10 dark:bg-navy-900 md:p-10"
           >
             <div key={stage.num} className="hero-showcase-in grid gap-4 md:grid-cols-12 md:items-center">
-              <p className="font-display text-5xl font-bold text-aqua-400/50 md:col-span-2">{stage.num}</p>
+              <p className="font-display text-7xl font-bold tabular-nums text-aqua-400/60 md:col-span-2">{stage.num}</p>
               <div className="md:col-span-10">
                 <h3 className="text-2xl font-bold text-navy-900 dark:text-white">{t(stage.titleBn, stage.titleEn)}</h3>
                 <p className="mt-2 max-w-2xl text-lg leading-relaxed text-[#697C8A] dark:text-slate-300">{t(stage.descBn, stage.descEn)}</p>
@@ -701,7 +720,7 @@ function PricingPreview() {
                   </span>
                 )}
                 <h3 className="text-xl font-bold text-navy-900 dark:text-white">{p.name}</h3>
-                <p className="font-display mt-4 text-4xl font-bold text-aqua-600 dark:text-aqua-300">{price(p.price)}</p>
+                <p className="font-display mt-4 text-5xl font-bold tabular-nums text-aqua-600 dark:text-aqua-300">{price(p.price)}</p>
                 <p className="mt-1 text-sm font-semibold text-[#697C8A] dark:text-slate-400">
                   {t('থেকে শুরু, কাজের পরিধি অনুযায়ী', 'Starting point, by project scope')}
                 </p>
@@ -1313,62 +1332,133 @@ export default function Home() {
       {/* ================= REAL SITES STRIP (B96) ================= */}
       <RealSitesStrip />
 
-      {/* ================= THE PROBLEM ================= */}
-      <section className="bg-white py-20 transition-colors dark:bg-navy-950 md:py-24">
-        <div className="mx-auto max-w-4xl px-5 text-center">
-          <SectionHeading
-            title={t('আমরা যাচাই করা ৩০০টি ব্যবসার মধ্যে ২৪৯টিরই কোনো ওয়েবসাইট নেই', 'Of the 300 businesses we checked, 249 have no website at all')}
-            subtitle={t('টাঙ্গাইলের ব্যবসাগুলো ভালো চলে, কিন্তু গুগলে খুঁজলে পাওয়া যায় না। কাস্টমার আজকাল আগে অনলাইনে দেখে, তারপর কিনতে যায়। আমরা সেই ব্র্যান্ডগুলোকে ইন্টারনেটে নিয়ে যাই।', "Tangail's businesses do well, but you cannot find them on Google. Today customers look online first, then buy. We bring those brands onto the internet.")}
-          />
-          <Reveal delay={250}>
-            <div className="mt-14 flex items-end justify-center gap-6 sm:gap-12">
-              <div>
-                <div className="font-display text-6xl font-bold tabular-nums text-aqua-600 md:text-8xl">
-                  <CountUp end={249} />
-                </div>
-                <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t('ওয়েবসাইট নেই', 'No website')}</p>
+      {/* ================= THE PROBLEM: DATA FIELD ================= */}
+      <section className="relative overflow-hidden bg-white py-20 transition-colors dark:bg-navy-950 md:py-28">
+        <div className="blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
+          <div className="grid items-center gap-14 lg:grid-cols-12">
+            <Reveal className="lg:col-span-5">
+              <p className="text-sm font-bold tracking-[0.22em] text-aqua-600 dark:text-aqua-300">
+                {t('টাঙ্গাইল, হাতে যাচাই করা গবেষণা', 'TANGAIL, HAND-VERIFIED RESEARCH')}
+              </p>
+              <div className="font-display mt-4 text-[clamp(6rem,18vw,11rem)] font-bold leading-none tabular-nums text-navy-900 dark:text-white">
+                {t('৮৩%', '83%')}
               </div>
-              <div className="pb-8 text-4xl font-bold text-navy-900/25 dark:text-white/25 md:text-6xl">/</div>
-              <div>
-                <div className="font-display text-6xl font-bold tabular-nums text-navy-900/70 dark:text-white/70 md:text-8xl">
-                  <CountUp end={300} />
+              <h2 className="mt-4 max-w-md text-3xl font-bold leading-snug text-navy-900 dark:text-white md:text-4xl md:leading-snug">
+                {t('ভালো কাজ, কিন্তু অনলাইনে অদৃশ্য।', 'Good work, invisible online.')}
+              </h2>
+              <p className="mt-4 max-w-md text-lg leading-relaxed text-[#697C8A] dark:text-slate-300">
+                {t(
+                  'আমরা যাচাই করা প্রতি ৩০০টি ব্যবসার মধ্যে ২৪৯টিরই কোনো ওয়েবসাইট নেই। কাস্টমার আগে অনলাইনে দেখে, তারপর কিনতে যায়।',
+                  'Of every 300 businesses we checked, 249 have no website at all. Customers look online first, then buy.',
+                )}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+                <div>
+                  <p className="font-display text-4xl font-bold tabular-nums text-aqua-600 dark:text-aqua-300">
+                    <CountUp end={249} />
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-navy-900/70 dark:text-slate-400">
+                    {t('ওয়েবসাইট নেই', 'No website')}
+                  </p>
                 </div>
-                <p className="mt-2 text-sm text-navy-900/70 dark:text-slate-400">{t('ব্যবসা যাচাই করেছি', 'Businesses checked')}</p>
+                <div>
+                  <p className="font-display text-4xl font-bold tabular-nums text-navy-900/60 dark:text-white/60">
+                    <CountUp end={51} />
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-navy-900/70 dark:text-slate-400">
+                    {t('ওয়েবসাইট আছে', 'Has a website')}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-display text-4xl font-bold tabular-nums text-navy-900 dark:text-white">
+                    <CountUp end={1316} />
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-navy-900/70 dark:text-slate-400">
+                    {t('ব্যবসা একে একে যাচাই করা', 'Businesses verified one by one')}
+                  </p>
+                </div>
               </div>
-            </div>
-          </Reveal>
-          <Reveal delay={400}>
-            <ProportionBar />
-            <p className="mt-3 text-sm text-navy-900/70 dark:text-slate-400">
-              {t(`অর্থাৎ প্রতি ${num(100)}টি ব্যবসার মধ্যে ${num(83)}টি অনলাইনে খুঁজে পাওয়া যায় না`, `That means ${num(83)} out of every ${num(100)} businesses cannot be found online`)}
-            </p>
-          </Reveal>
+            </Reveal>
+            <Reveal delay={150} className="lg:col-span-7">
+              <figure className="rounded-[28px] border border-[#E5EFF1] bg-[#F4FAFB] p-6 shadow-card dark:border-white/10 dark:bg-navy-900 md:p-9">
+                <DataField />
+                <figcaption className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-navy-900/75 dark:text-slate-300">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-[3px] bg-aqua-500" aria-hidden="true" />
+                    {t('২৪৯টি, ওয়েবসাইট নেই', '249, no website')}
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-[3px] bg-slate-200 dark:bg-white/20" aria-hidden="true" />
+                    {t('৫১টি, ওয়েবসাইট আছে', '51, has a website')}
+                  </span>
+                  <span className="ml-auto text-[#697C8A] dark:text-slate-400">
+                    {t('প্রতিটি ঘর = একটি ব্যবসা, নমুনা ৩০০টি', 'Each unit = one business, sample of 300')}
+                  </span>
+                </figcaption>
+              </figure>
+              <p className="mt-4 text-sm leading-relaxed text-[#697C8A] dark:text-slate-400">
+                {t(
+                  'নমুনা ৩০০টি ব্যবসা টাঙ্গাইলে হাতে যাচাই করা। এর বাইরে আমাদের যাচাই করা ব্যবসার তালিকায় আছে ১,৩১৬টি ব্যবসা, যাদের সাথে আমরা একে একে যোগাযোগ করি।',
+                  'The 300-business sample was hand-verified in Tangail. Beyond it, our verified database holds 1,316 businesses we contact one by one.',
+                )}
+              </p>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* ================= HOW IT WORKS ================= */}
-      <section className="bg-slate-50 py-20 transition-colors dark:bg-navy-950 md:py-24">
+      {/* ================= JOURNEY: INVISIBLE TO VISIBLE ================= */}
+      <section className="overflow-hidden bg-slate-50 py-20 transition-colors dark:bg-navy-950 md:py-28">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <SectionHeading
-            title={t('মাত্র ৩টি ধাপ, সহজ কথায়', 'Just 3 steps, in simple words')}
-            subtitle={t('কোনো ঝামেলা নেই, কোনো টেকনিক্যাল কথা নেই। আমরা সব কাজ করব, আপনি শুধু দেখে বলবেন।', 'No hassle, no technical talk. We do all the work, you just look and tell us.')}
-          />
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <Reveal key={s.bn.title} delay={i * 150}>
-                <div className="card-hover relative h-full rounded-3xl border border-slate-200 bg-white p-8 dark:border-white/10 dark:bg-navy-900">
-                  <span className="font-display absolute right-6 top-4 text-6xl font-bold text-aqua-400/20">
-                    {num(i + 1)}
-                  </span>
-                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-aqua-50 text-aqua-600 dark:bg-aqua-400/10 dark:text-aqua-300">
-                    <s.icon size={28} />
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              align="left"
+              title={t('অদৃশ্য থেকে দৃশ্যমান, মাত্র ৩টি ধাপে', 'Invisible to visible, in just 3 steps')}
+              subtitle={t('কথা থেকে লাইভ ওয়েবসাইট। কোনো টেকনিক্যাল ঝামেলা নেই, আমরা সব কাজ করব, আপনি শুধু দেখে বলবেন।', 'From a conversation to a live website. No technical hassle, we do all the work, you just look and tell us.')}
+            />
+            <p className="font-display hidden text-7xl font-bold leading-none text-aqua-400/25 lg:block" aria-hidden="true">
+              {t('০১→০৩', '01→03')}
+            </p>
+          </div>
+
+          <div className="relative mt-16">
+            <span className="journey-line absolute left-0 right-0 top-7 hidden h-0.5 md:block" aria-hidden="true" />
+            <div className="relative grid gap-10 md:grid-cols-3 md:gap-8">
+              {STEPS.map((s, i) => (
+                <Reveal key={s.bn.title} delay={i * 160} className={i === 1 ? 'md:translate-y-10' : ''}>
+                  <div className="group">
+                    <div className="flex items-center gap-4">
+                      <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-white shadow-lift transition-transform duration-300 group-hover:-translate-y-1 dark:bg-aqua-400 dark:text-navy-950">
+                        <s.icon size={26} aria-hidden="true" />
+                      </span>
+                      <span className="font-display text-6xl font-bold leading-none tabular-nums text-aqua-500/90 dark:text-aqua-300">
+                        {t(['০১','০২','০৩'][i], ['01','02','03'][i])}
+                      </span>
+                    </div>
+                    <p className="mt-6 text-xs font-bold tracking-[0.22em] text-aqua-600 dark:text-aqua-300">
+                      {t(
+                        ['কথোপকথন', 'ডেমো দেখে সিদ্ধান্ত', 'লাইভ ওয়েবসাইট'][i],
+                        ['CONVERSATION', 'SEE THE DEMO, DECIDE', 'LIVE WEBSITE'][i],
+                      )}
+                    </p>
+                    <h3 className="mt-2 text-2xl font-bold text-navy-900 dark:text-white">{t(s.bn.title, s.en.title)}</h3>
+                    <p className="mt-3 max-w-sm leading-relaxed text-navy-900/70 dark:text-slate-300">{t(s.bn.desc, s.en.desc)}</p>
                   </div>
-                  <p className="text-xs font-bold tracking-widest text-aqua-600 dark:text-aqua-300">{t('ধাপ', 'Step')} {num(i + 1)}</p>
-                  <h3 className="mt-1.5 text-xl font-bold text-navy-900 dark:text-white">{t(s.bn.title, s.en.title)}</h3>
-                  <p className="mt-3 leading-relaxed text-navy-900/70 dark:text-slate-300">{t(s.bn.desc, s.en.desc)}</p>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))}
+            </div>
+            <div className="mt-16 flex items-center justify-between text-sm font-bold tracking-wide md:mt-24">
+              <span className="inline-flex items-center gap-2 text-navy-900/50 dark:text-slate-500">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-white/25" aria-hidden="true" />
+                {t('অদৃশ্য', 'INVISIBLE')}
+              </span>
+              <span className="mx-4 h-px flex-1 bg-gradient-to-r from-slate-200 via-aqua-300 to-aqua-500 dark:from-white/10" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 text-aqua-600 dark:text-aqua-300">
+                {t('দৃশ্যমান', 'VISIBLE')}
+                <span className="status-dot-open h-2.5 w-2.5 rounded-full bg-aqua-500" aria-hidden="true" />
+              </span>
+            </div>
           </div>
         </div>
       </section>
